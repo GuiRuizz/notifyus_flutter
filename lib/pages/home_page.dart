@@ -4,6 +4,8 @@ import 'package:notifyus_flutter/logger/app_logger.dart';
 import 'package:notifyus_flutter/widget/custom_bottom_nav.dart';
 import 'package:notifyus_flutter/widget/grid_buttons.dart';
 
+import '../widget/custom_fab.dart';
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -21,24 +23,30 @@ final response = [
   {"title": "Home", "icon": "home", "color": "#2196F3"},
   {"title": "Perfil", "icon": "person", "color": "#4CAF50"},
   {"title": "Mood", "icon": "home", "color": "#2196F3"},
-  {"title": "Coffee", "icon": "person", "color": "#4CAF50"},
 ];
-
-final List<GridButtonItem> items = response.map((json) {
-  return GridButtonItem(
-    title: json['title']!,
-    icon: json['icon']!,
-    onTap: () {
-      AppLogger.e('Chegou');
-    },
-    color: GridButtonItem.parseColor(json['color']!),
-  );
-}).toList();
 
 class _HomePageState extends State<HomePage> {
   int index = 0;
   final List<String> dropDownList = ['Opção 1', 'Opção 2', 'Opção 3'];
   String? selectedValue;
+  late List<GridButtonItem> items;
+
+  @override
+  void initState() {
+    super.initState();
+
+    items = response.map((json) {
+      return GridButtonItem(
+        title: json['title']!,
+        icon: json['icon']!,
+        onTap: () {
+          AppLogger.e('Chegou');
+        },
+        color: GridButtonItem.parseColor(json['color']!),
+      );
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -53,7 +61,9 @@ class _HomePageState extends State<HomePage> {
                 initialValue: selectedValue,
                 decoration: InputDecoration(
                   labelText: 'Room',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                  ),
                 ),
                 items: dropDownList.map((item) {
                   return DropdownMenuItem(value: item, child: Text(item));
@@ -76,10 +86,21 @@ class _HomePageState extends State<HomePage> {
         onTap: (i) => setState(() => index = i),
         items: routes,
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        tooltip: 'Adicionar Trigger',
-        child: const Icon(Icons.add),
+      floatingActionButton: CustomFAB(
+        onCreate: (data) {
+          setState(() {
+            items.add(
+              GridButtonItem(
+                title: data['title']!,
+                icon: data['icon']!,
+                color: GridButtonItem.parseColor(data['color']!),
+                onTap: () {
+                  AppLogger.e(data['title']);
+                },
+              ),
+            );
+          });
+        },
       ),
     );
   }

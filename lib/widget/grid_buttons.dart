@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:notifyus_flutter/const/available_icons.dart';
 
 class GridButtons extends StatelessWidget {
   final List<GridButtonItem> items;
@@ -56,20 +57,8 @@ class GridButtonItem {
     required this.onTap,
   });
 
-  /// converte string da API → IconData
   IconData get iconData {
-    switch (icon) {
-      case 'home':
-        return Icons.home;
-      case 'person':
-        return Icons.person;
-      case 'settings':
-        return Icons.settings;
-      case 'logout':
-        return Icons.logout;
-      default:
-        return Icons.help;
-    }
+    return availableIcons[icon] ?? Icons.help;
   }
 
   /// helper pra converter HEX → Color
