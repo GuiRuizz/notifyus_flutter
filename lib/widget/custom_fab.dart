@@ -23,8 +23,10 @@ class CustomFAB extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
+      backgroundColor: Colors.white.withAlpha(70),
       onPressed: () => _openModal(context),
-      child: const Icon(Icons.add),
+      tooltip: 'Criar novo trigger',
+      child: const Icon(Icons.add, color: Colors.blueGrey),
     );
   }
 }

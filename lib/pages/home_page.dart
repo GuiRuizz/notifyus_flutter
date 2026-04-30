@@ -39,8 +39,8 @@ class _HomePageState extends State<HomePage> {
       return GridButtonItem(
         title: json['title']!,
         icon: json['icon']!,
-        onTap: () {
-          AppLogger.e('Chegou');
+        onTap: (item) {
+          AppLogger.e('Clicou em: ${item.title}');
         },
         color: GridButtonItem.parseColor(json['color']!),
       );
@@ -53,7 +53,7 @@ class _HomePageState extends State<HomePage> {
       extendBody: true,
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(16.0),
           child: Column(
             mainAxisAlignment: .center,
             children: [
@@ -94,8 +94,9 @@ class _HomePageState extends State<HomePage> {
                 title: data['title']!,
                 icon: data['icon']!,
                 color: GridButtonItem.parseColor(data['color']!),
-                onTap: () {
-                  AppLogger.e(data['title']);
+                onTap: (item) {
+                  AppLogger.e('Enviando notificação: ${item.title}');
+                  // aqui você pode chamar seu serviço de push depois
                 },
               ),
             );

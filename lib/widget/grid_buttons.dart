@@ -48,7 +48,7 @@ class GridButtonItem {
   final String title;
   final String icon;
   final Color color;
-  final Function? onTap;
+  final void Function(GridButtonItem)? onTap;
 
   GridButtonItem({
     required this.title,
