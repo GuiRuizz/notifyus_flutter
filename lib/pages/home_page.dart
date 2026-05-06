@@ -1,5 +1,9 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:notifyus_flutter/api/send_push.dart';
 import 'package:notifyus_flutter/const/size_extensions.dart';
+import 'package:notifyus_flutter/env.dart';
 import 'package:notifyus_flutter/logger/app_logger.dart';
 import 'package:notifyus_flutter/widget/custom_bottom_nav.dart';
 import 'package:notifyus_flutter/widget/grid_buttons.dart';
@@ -20,9 +24,6 @@ final List<BottomNavigationBarItem> routes = [
 ];
 
 final response = [
-  {"title": "Home", "icon": "home", "color": "#2196F3"},
-  {"title": "Perfil", "icon": "person", "color": "#4CAF50"},
-  {"title": "Mood", "icon": "home", "color": "#2196F3"},
 ];
 
 class _HomePageState extends State<HomePage> {
@@ -31,16 +32,40 @@ class _HomePageState extends State<HomePage> {
   String? selectedValue;
   late List<GridButtonItem> items;
 
+  Future<void> setupPush() async {
+    final messaging = FirebaseMessaging.instance;
+
+    final permission = await messaging.requestPermission();
+
+    AppLogger.i('Permissão: ${permission.authorizationStatus}');
+
+    String? token;
+
+    if (kIsWeb) {
+      token = await messaging.getToken(vapidKey: Env.vapidKey);
+    } else {
+      token = await messaging.getToken();
+    }
+
+    AppLogger.i('TOKEN: $token');
+
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      AppLogger.i('Push recebido: ${message.notification?.title}');
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+
+    setupPush();
 
     items = response.map((json) {
       return GridButtonItem(
         title: json['title']!,
         icon: json['icon']!,
         onTap: (item) {
-          AppLogger.e('Clicou em: ${item.title}');
+          AppLogger.i('Clicou em: ${item.title}');
         },
         color: GridButtonItem.parseColor(json['color']!),
       );
@@ -50,34 +75,17 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBody: true,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisAlignment: .center,
-            children: [
-              DropdownButtonFormField<String>(
-                initialValue: selectedValue,
-                decoration: InputDecoration(
-                  labelText: 'Room',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(16)),
-                  ),
-                ),
-                items: dropDownList.map((item) {
-                  return DropdownMenuItem(value: item, child: Text(item));
-                }).toList(),
-                onChanged: (value) {
-                  setState(() {
-                    selectedValue = value;
-                  });
-                },
-              ),
-              16.h,
-              GridButtons(items: [...items]),
-              50.h,
-            ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisAlignment: .center,
+              children: [
+                GridButtons(items: [...items]),
+                50.h,
+              ],
+            ),
           ),
         ),
       ),
@@ -94,9 +102,13 @@ class _HomePageState extends State<HomePage> {
                 title: data['title']!,
                 icon: data['icon']!,
                 color: GridButtonItem.parseColor(data['color']!),
-                onTap: (item) {
-                  AppLogger.e('Enviando notificação: ${item.title}');
-                  // aqui você pode chamar seu serviço de push depois
+                onTap: (item) async {
+                  AppLogger.i('Enviando notificação: ${item.title}');
+
+                  await PushService.sendPush(
+                    title: item.title,
+                    body: 'Você clicou em ${item.title}',
+                  );
                 },
               ),
             );
