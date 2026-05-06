@@ -42,24 +42,33 @@ class _HomePageState extends State<HomePage> {
 
     String? token;
 
-    if (kIsWeb) {
-      token = await messaging.getToken(vapidKey: Env.vapidKey);
-    } else {
-      token = await messaging.getToken();
+    try {
+      if (kIsWeb) {
+        token = await messaging.getToken(vapidKey: Env.vapidKey);
+      } else {
+        token = await messaging.getToken();
+      }
+
+      if (token == null) {
+        AppLogger.e('Token não gerado');
+        return;
+      }
+
+      final dio = Dio();
+
+      await dio.post(
+        '${Env.baseUrl}/register-device',
+        data: {"token": token, "platform": getPlatformName()},
+      );
+
+      AppLogger.i('TOKEN: $token');
+
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        AppLogger.i('Push recebido: ${message.notification?.title}');
+      });
+    } catch (e) {
+      AppLogger.e('Erro ao configurar push: $e');
     }
-
-    final dio = Dio();
-
-    await dio.post(
-      '${Env.baseUrl}/register-device',
-      data: {"token": token, "platform": getPlatformName()},
-    );
-
-    AppLogger.i('TOKEN: $token');
-
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      AppLogger.i('Push recebido: ${message.notification?.title}');
-    });
   }
 
   @override
