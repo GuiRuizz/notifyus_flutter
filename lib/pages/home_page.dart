@@ -1,7 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:notifyus_flutter/api/send_push.dart';
+import 'package:notifyus_flutter/const/get_plataform.dart';
 import 'package:notifyus_flutter/const/size_extensions.dart';
 import 'package:notifyus_flutter/env.dart';
 import 'package:notifyus_flutter/logger/app_logger.dart';
@@ -23,8 +25,7 @@ final List<BottomNavigationBarItem> routes = [
   BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Config'),
 ];
 
-final response = [
-];
+final response = [];
 
 class _HomePageState extends State<HomePage> {
   int index = 0;
@@ -46,6 +47,13 @@ class _HomePageState extends State<HomePage> {
     } else {
       token = await messaging.getToken();
     }
+
+    final dio = Dio();
+
+    await dio.post(
+      '${Env.baseUrl}/register-device',
+      data: {"token": token, "platform": getPlatformName()},
+    );
 
     AppLogger.i('TOKEN: $token');
 

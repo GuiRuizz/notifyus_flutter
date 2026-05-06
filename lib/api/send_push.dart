@@ -11,8 +11,8 @@ class PushService {
 
     try {
       final response = await dio.post(
-        'http://localhost:3000/send',
-        data: {"token": Env.androidToken, "title": title, "body": body},
+        '${Env.baseUrl}/send',
+        data: {"title": title, "body": body},
       );
 
       AppLogger.i('Status: ${response.statusCode}');
