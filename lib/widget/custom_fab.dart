@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:notifyus_flutter/const/available_icons.dart';
 import 'package:notifyus_flutter/const/size_extensions.dart';
 
@@ -23,10 +26,10 @@ class CustomFAB extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
-      backgroundColor: Colors.white.withAlpha(70),
+      backgroundColor: Colors.blue[400],
       onPressed: () => _openModal(context),
       tooltip: 'Criar novo trigger',
-      child: const Icon(Icons.add, color: Colors.blueGrey),
+      child: const Icon(Icons.add, color: Colors.white),
     );
   }
 }
@@ -41,6 +44,10 @@ class _CreateItemModal extends StatefulWidget {
 class _CreateItemModalState extends State<_CreateItemModal> {
   final titleController = TextEditingController();
   final colorController = TextEditingController();
+  final descriptionController = TextEditingController();
+  final urlController = TextEditingController();
+  File? selectedImage;
+  final ImagePicker picker = ImagePicker();
 
   String selectedIcon = 'home';
 
@@ -54,6 +61,16 @@ class _CreateItemModalState extends State<_CreateItemModal> {
 
   String colorToHex(Color color) {
     return '#${color.toARGB32().toRadixString(16).substring(2)}';
+  }
+
+  Future<void> pickImage() async {
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+
+    if (image != null) {
+      setState(() {
+        selectedImage = File(image.path);
+      });
+    }
   }
 
   @override
@@ -78,12 +95,43 @@ class _CreateItemModalState extends State<_CreateItemModal> {
 
             TextField(
               controller: titleController,
-              decoration: const InputDecoration(labelText: 'Título'),
+              maxLines: 3,
+              decoration: InputDecoration(
+                hintText: "Digite sua mensagem...",
+                labelText: "Título",
+                prefixIcon: const Icon(Icons.message_outlined),
+                filled: true,
+                fillColor: Colors.grey.shade100,
+
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 18,
+                ),
+
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: Colors.blue, width: 2),
+                ),
+              ),
             ),
 
             12.h,
 
-            ColorPicker(pickerColor: pickerColor, onColorChanged: changeColor),
+            ColorPicker(
+              pickerColor: pickerColor,
+              onColorChanged: changeColor,
+              portraitOnly: true,
+            ),
 
             12.h,
 
@@ -125,20 +173,123 @@ class _CreateItemModalState extends State<_CreateItemModal> {
               ),
             ),
 
-            const SizedBox(height: 20),
+            16.h,
+
+            TextField(
+              controller: descriptionController,
+              maxLines: 3,
+              decoration: InputDecoration(
+                hintText: "Digite sua mensagem...",
+                labelText: "Descrição",
+                prefixIcon: const Icon(Icons.message_outlined),
+                filled: true,
+                fillColor: Colors.grey.shade100,
+
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 18,
+                ),
+
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: Colors.blue, width: 2),
+                ),
+              ),
+            ),
+
+            12.h,
+
+            //TODO: Remover depois e deixa somente o do próprio celular, quando tiver um banco
+            TextField(
+              controller: urlController,
+              maxLines: 3,
+              decoration: InputDecoration(
+                hintText: "Cole sua URL",
+                labelText: "URL",
+                prefixIcon: const Icon(Icons.message_outlined),
+                filled: true,
+                fillColor: Colors.grey.shade100,
+
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 18,
+                ),
+
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: Colors.blue, width: 2),
+                ),
+              ),
+            ),
+
+            // GestureDetector(
+            //   onTap: pickImage,
+            //   child: Container(
+            //     height: 120,
+            //     width: double.infinity,
+            //     decoration: BoxDecoration(
+            //       border: Border.all(color: Colors.grey),
+            //       borderRadius: BorderRadius.circular(12),
+            //     ),
+            //     child: selectedImage == null
+            //         ? const Column(
+            //             mainAxisAlignment: MainAxisAlignment.center,
+            //             children: [
+            //               Icon(Icons.image),
+            //               Text('Selecionar imagem da galeria'),
+            //             ],
+            //           )
+            //         : ClipRRect(
+            //             borderRadius: BorderRadius.circular(12),
+            //             child: Image.file(selectedImage!, fit: BoxFit.cover),
+            //           ),
+            //   ),
+            // ),
+            20.h,
 
             ElevatedButton(
               onPressed: () {
+                // Certifique-se de que o Navigator está devolvendo todos os campos
                 Navigator.pop(context, {
                   "title": titleController.text,
+                  "description": descriptionController.text, // Adicionado
                   "icon": selectedIcon,
                   "color": colorToHex(pickerColor),
+                  "imagePath": urlController.text, // Adicionado
                 });
               },
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(
+                  double.infinity,
+                  50,
+                ), // Dica: Deixa o botão largo e mais bonito
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
               child: const Text('Salvar'),
             ),
-
-            16.h,
+            20.h,
           ],
         ),
       ),

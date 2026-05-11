@@ -8,7 +8,7 @@ class GridButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final limitedItems = items.take(4).toList();
+    final limitedItems = items.take(10).toList();
 
     return GridView.builder(
       shrinkWrap: true,
@@ -48,13 +48,17 @@ class GridButtonItem {
   final String title;
   final String icon;
   final Color color;
-  final void Function(GridButtonItem)? onTap;
+  final String? imagePath;
+  final String? description;
+  final Function(GridButtonItem) onTap;
 
   GridButtonItem({
     required this.title,
     required this.icon,
     required this.color,
     required this.onTap,
+    this.description,
+    this.imagePath,
   });
 
   IconData get iconData {

@@ -7,7 +7,6 @@ import 'package:notifyus_flutter/const/get_plataform.dart';
 import 'package:notifyus_flutter/const/size_extensions.dart';
 import 'package:notifyus_flutter/env.dart';
 import 'package:notifyus_flutter/logger/app_logger.dart';
-import 'package:notifyus_flutter/widget/custom_bottom_nav.dart';
 import 'package:notifyus_flutter/widget/grid_buttons.dart';
 
 import '../widget/custom_fab.dart';
@@ -106,11 +105,6 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
-      bottomNavigationBar: CustomBottomNav(
-        currentIndex: index,
-        onTap: (i) => setState(() => index = i),
-        items: routes,
-      ),
       floatingActionButton: CustomFAB(
         onCreate: (data) {
           setState(() {
@@ -119,12 +113,19 @@ class _HomePageState extends State<HomePage> {
                 title: data['title']!,
                 icon: data['icon']!,
                 color: GridButtonItem.parseColor(data['color']!),
+                imagePath: data['imagePath'],
+                description: data['description'],
                 onTap: (item) async {
                   AppLogger.i('Enviando notificação: ${item.title}');
+                  AppLogger.i('Cor ${data['color']}');
+                  AppLogger.i('File path ${item.imagePath}');
+                  AppLogger.i('Description: ${item.description}');
 
                   await PushService.sendPush(
                     title: item.title,
-                    body: 'Você clicou em ${item.title}',
+                    body: item.description,
+                    imageUrl: item.imagePath, // aqui
+                    color: data['color'], // string hex
                   );
                 },
               ),
